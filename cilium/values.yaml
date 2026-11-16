@@ -1,0 +1,64 @@
+# Cilium 1.20.4 Helm values for the jarvis k3s cluster (k3s v1.37.2+k3s1).
+# Installed manually, not managed by ArgoCD:
+#   helm install cilium cilium/cilium --version 1.20.4 -n kube-system -f cilium/values.yaml
+# Background: docs/cilium-gateway-l2.md
+
+# k3s runs without kube-proxy, so Cilium must reach the API server directly.
+kubeProxyReplacement: true
+k8sServiceHost: 192.168.10.10
+k8sServicePort: 6443
+
+# Use the podCIDRs k3s assigns from --cluster-cidr=10.0.0.0/16
+# (the default cluster-pool would ignore them and allocate from 10.0.0.0/8).
+ipam:
+  mode: kubernetes
+
+gatewayAPI:
+  enabled: true
+  hostNetwork:
+    enabled: false
+
+l2announcements:
+  enabled: true
+  leaseDuration: 15s
+  leaseRenewDeadline: 5s
+  leaseRetryPeriod: 2s
+
+# Every L2 lease renewal is an API request. The defaults (10/20) can throttle
+# renewals and make the VIP move between nodes.
+k8sClientRateLimit:
+  qps: 30
+  burst: 50
+
+l7Proxy: true
+
+bpf:
+  # Without this, rp_filter silently drops traffic to the gateway VIP.
+  tproxy: true
+
+# Explicit, so Cilium never attaches to tailscale0.
+devices: eth0
+
+envoy:
+  enabled: true
+  # Moved under envoy in 1.20 (the old top-level proxy.* key is ignored).
+  # Must be true, or Envoy on the L2 lease-holder node returns 503 for
+  # pods on that same node.
+  useOriginalSourceAddress: true
+  securityContext:
+    capabilities:
+      envoy:
+        - NET_ADMIN
+        - SYS_ADMIN
+        - NET_BIND_SERVICE # needed to bind :443
+      keepCapNetBindService: true
+
+extraConfig:
+  proxy-use-original-source-address: "true"
+
+operator:
+  replicas: 1
+
+socketLB:
+  enabled: false
+  hostNamespaceOnly: false

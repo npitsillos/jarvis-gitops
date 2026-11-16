@@ -96,7 +96,7 @@ Technitium DNS Server runs in the cluster as a Helm chart (`technitium/` directo
 
 **Tailscale admin console configuration:**
 - Split DNS domain: `jarvis-home.dev`
-- Nameserver: `192.168.10.100` (Technitium DNS via `externalIPs` on the `jarvis` node)
+- Nameserver: `192.168.10.10` (Technitium DNS via `externalIPs` on the `jarvis` node)
 
 **Technitium Split Horizon APP record** for `*.jarvis-home.dev`:
 ```json
@@ -114,7 +114,7 @@ Technitium DNS Server runs in the cluster as a Helm chart (`technitium/` directo
 **Traffic flow:**
 ```
 Phone (mobile data) -> Tailscale MagicDNS
-  -> Split DNS forwards jarvis-home.dev to 192.168.10.100
+  -> Split DNS forwards jarvis-home.dev to 192.168.10.10
   -> Subnet router routes to Technitium pod
   -> Split Horizon returns 100.122.181.96 (Tailscale gateway)
   -> Phone connects to 100.122.181.96:443
@@ -123,7 +123,7 @@ Phone (mobile data) -> Tailscale MagicDNS
 
 ### Why `externalIPs` is Required on the Technitium DNS Service
 
-The Technitium DNS LoadBalancer service gets a Cilium VIP (`192.168.10.51`), but the Tailscale subnet router pod cannot reach Cilium VIPs (see [cilium-gateway-l2.md](cilium-gateway-l2.md) - "Limitation: Pod-to-Gateway VIP Traffic Does Not Work"). The `externalIPs: ["192.168.10.100"]` binds port 53 directly on the `jarvis` node's real IP, which the subnet router pod can reach. A `nodeSelector` pins Technitium to the `jarvis` node to ensure the externalIP remains valid.
+The Technitium DNS LoadBalancer service gets a Cilium VIP (`192.168.10.51`), but the Tailscale subnet router pod cannot reach Cilium VIPs (see [cilium-gateway-l2.md](cilium-gateway-l2.md) - "Limitation: Pod-to-Gateway VIP Traffic Does Not Work"). The `externalIPs: ["192.168.10.10"]` binds port 53 directly on the `jarvis` node's real IP, which the subnet router pod can reach. A `nodeSelector` pins Technitium to the `jarvis` node to ensure the externalIP remains valid.
 
 ### Why the Tailscale Operator ProxyClass Cannot Fix This
 

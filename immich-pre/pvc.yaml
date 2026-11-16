@@ -4,7 +4,7 @@ metadata:
   name: immich-pvc
   namespace: immich
 spec:
-  storageClassName: longhorn-ssd
+  storageClassName: longhorn
   accessModes:
     - ReadWriteOnce
   resources:

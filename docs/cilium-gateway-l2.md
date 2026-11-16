@@ -6,41 +6,13 @@ Cilium serves as both the CNI and the Gateway API implementation for LAN traffic
 
 ## Helm Values (Critical Settings)
 
-These are the complete Cilium Helm values used in this setup:
+The Helm values live in [`cilium/values.yaml`](../cilium/values.yaml) (Cilium 1.20.4). That file is the source of truth; it is installed manually, not by ArgoCD:
 
-```yaml
-kubeProxyReplacement: true
-k8sServiceHost: 192.168.10.100
-k8sServicePort: 6443
-gatewayAPI:
-  enabled: true
-  hostNetwork:
-    enabled: false
-l2announcements:
-  enabled: true
-l7Proxy: true
-bpf:
-  tproxy: true          # Critical - without this, external traffic is silently dropped
-devices: eth0
-envoy:
-  enabled: true
-  securityContext:
-    capabilities:
-      envoy:
-        - NET_ADMIN
-        - SYS_ADMIN
-        - NET_BIND_SERVICE    # Required for binding to port 443
-      keepCapNetBindService: true
-extraConfig:
-  proxy-use-original-source-address: "true"
-proxy:
-  useOriginalSourceAddress: true
-operator:
-  replicas: 1
-socketLB:
-  enabled: false
-  hostNamespaceOnly: false
+```bash
+helm install cilium cilium/cilium --version 1.20.4 -n kube-system -f cilium/values.yaml
 ```
+
+Note: since Cilium 1.20 the old top-level `proxy.useOriginalSourceAddress` key no longer exists and is silently ignored; the setting is `envoy.useOriginalSourceAddress`.
 
 **Note on `proxy-use-original-source-address`:** This must be `"true"` for this L2 announcement setup. Setting it to `"false"` (as suggested in [cilium/cilium#48045](https://github.com/cilium/cilium/issues/48045)) breaks same-node Envoy-to-pod connectivity — Envoy on the VIP lease holder node returns 503 for all services running on that same node, while cross-node services continue to work.
 

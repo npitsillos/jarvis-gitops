@@ -4,7 +4,7 @@ metadata:
   name: homeassistant-config-pvc
   namespace: homeassistant
 spec:
-  storageClassName: longhorn-rwx
+  storageClassName: longhorn
   accessModes:
     - ReadWriteMany
   resources:

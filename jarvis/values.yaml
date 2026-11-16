@@ -76,9 +76,6 @@ applications:
                   namespace: tailscale
               hostnames:
                 - longhorn.jarvis-home.dev
-      - repoURL: https://github.com/npitsillos/jarvis-gitops
-        targetRevision: HEAD
-        path: longhorn
     wave: 5
   - name: homeassistant
     namespace: homeassistant
