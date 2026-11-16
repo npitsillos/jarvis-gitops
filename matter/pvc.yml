@@ -4,6 +4,7 @@ metadata:
   name: matter-server-config-pvc
   namespace: homeassistant
 spec:
+  storageClassName: longhorn
   accessModes:
     - ReadWriteOnce
   resources:
