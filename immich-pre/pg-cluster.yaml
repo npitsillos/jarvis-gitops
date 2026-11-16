@@ -3,6 +3,9 @@ kind: Cluster
 metadata:
   name: immich-database
   namespace: immich
+  annotations:
+    # Ubuntu 26.10's containerd AppArmor profile blocks postgres inter-process signals
+    container.apparmor.security.beta.kubernetes.io/postgres: unconfined
 spec:
   instances: 1
 
