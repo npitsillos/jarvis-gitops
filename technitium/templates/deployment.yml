@@ -22,6 +22,12 @@ spec:
       - name: technitium
         image: {{ .Values.image }}
         imagePullPolicy: Always
+        # Workaround: containerd's AppArmor profile denies signals to stacked `//&unconfined`
+        # peers on Ubuntu kernel >=7.0.0-41; .NET GC thread suspension hangs at startup.
+        # Upstream fix: containerd#14487, tracked in k3s#13625. Remove once k3s ships it.
+        securityContext:
+          appArmorProfile:
+            type: Unconfined
         resources:
           requests:
             cpu: 100m
