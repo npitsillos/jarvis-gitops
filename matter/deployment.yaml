@@ -18,17 +18,19 @@ spec:
         app: homeassistant
     spec:
       hostNetwork: true
+      securityContext:
+        fsGroup: 1000
       nodeSelector:
         feature.node.kubernetes.io/usb-ff_10c4_ea60.present: "true"
       containers:
-        - image: ghcr.io/home-assistant-libs/python-matter-server:stable
+        - image: ghcr.io/matter-js/matterjs-server:stable
           imagePullPolicy: Always
           name: matter-server
           volumeMounts:
           - mountPath: /data
             name: matter-server-pv-config
           env:
-          - name: CHIP_DEVICE_CONFIG_INTERFACE
+          - name: PRIMARY_INTERFACE
             value: "eth0"
       restartPolicy: Always
       volumes:
